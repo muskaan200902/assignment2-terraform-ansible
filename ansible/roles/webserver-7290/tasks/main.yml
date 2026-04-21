@@ -1,0 +1,56 @@
+---
+- name: Replace CentOS repos with vault repos
+  shell: |
+    sed -i 's|mirror.centos.org|vault.centos.org|g' /etc/yum.repos.d/CentOS-*
+    sed -i 's|^mirrorlist=|#mirrorlist=|g' /etc/yum.repos.d/CentOS-*
+  args:
+    executable: /bin/bash
+
+- name: Disable broken OpenLogic repos
+  shell: |
+    sed -i 's/enabled=1/enabled=0/g' /etc/yum.repos.d/OpenLogic*.repo
+  args:
+    executable: /bin/bash
+
+- name: Clean yum metadata
+  command: yum clean all
+  changed_when: false
+
+- name: Rebuild yum cache
+  command: yum makecache
+  changed_when: false
+
+- name: Install Apache web server
+  yum:
+    name: httpd
+    state: present
+
+- name: Copy vm1 index file
+  copy:
+    src: vm1.html
+    dest: /var/www/html/index.html
+    mode: '0444'
+  when: inventory_hostname == "vm1"
+  notify: restart apache
+
+- name: Copy vm2 index file
+  copy:
+    src: vm2.html
+    dest: /var/www/html/index.html
+    mode: '0444'
+  when: inventory_hostname == "vm2"
+  notify: restart apache
+
+- name: Copy vm3 index file
+  copy:
+    src: vm3.html
+    dest: /var/www/html/index.html
+    mode: '0444'
+  when: inventory_hostname == "vm3"
+  notify: restart apache
+
+- name: Ensure Apache is enabled and started
+  service:
+    name: httpd
+    state: started
+    enabled: yes

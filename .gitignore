@@ -1,0 +1,20 @@
+.terraform/
+*.tfstate
+*.tfstate.backup
+crash.log
+
+# Ansible temp files
+*.retry
+
+# SSH keys (IMPORTANT)
+*.pem
+id_rsa*
+user100_vm1_id_rsa*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+user100_vm1_id_rsa*
+id_rsa*
+*.pem

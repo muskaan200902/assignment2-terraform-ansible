@@ -1,0 +1,9 @@
+---
+- name: Configure all Linux nodes
+  hosts: linux
+  become: yes
+  roles:
+    - profile-7290
+    - user-7290
+    - datadisk-7290
+    - webserver-7290

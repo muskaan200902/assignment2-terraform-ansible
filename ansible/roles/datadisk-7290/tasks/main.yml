@@ -1,0 +1,57 @@
+---
+- name: Install required package for XFS
+  package:
+    name: xfsprogs
+    state: present
+
+- name: Create partition 1 of 4 GiB
+  community.general.parted:
+    device: /dev/sdc
+    number: 1
+    state: present
+    part_start: 1MiB
+    part_end: 4GiB
+
+- name: Create partition 2 of 5 GiB
+  community.general.parted:
+    device: /dev/sdc
+    number: 2
+    state: present
+    part_start: 4GiB
+    part_end: 9GiB
+
+- name: Create XFS filesystem on partition 1
+  filesystem:
+    fstype: xfs
+    dev: /dev/sdc1
+
+- name: Create EXT4 filesystem on partition 2
+  filesystem:
+    fstype: ext4
+    dev: /dev/sdc2
+
+- name: Create mount point /part1
+  file:
+    path: /part1
+    state: directory
+    mode: '0755'
+
+- name: Create mount point /part2
+  file:
+    path: /part2
+    state: directory
+    mode: '0755'
+
+- name: Mount /part1 persistently
+  mount:
+    path: /part1
+    src: /dev/sdc1
+    fstype: xfs
+    state: mounted
+
+- name: Mount /part2 persistently
+  mount:
+    path: /part2
+    src: /dev/sdc2
+    fstype: ext4
+    state: mounted
